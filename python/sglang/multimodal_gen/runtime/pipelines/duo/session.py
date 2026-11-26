@@ -35,7 +35,11 @@ class NativeBudgetMediaSession(BudgetMediaSession):
         device: torch.device,
         *,
         reference_window_chunks: int = 0,
+        first_gen_ref_chunks: int = 0,
+        kv_reset_chunks: int = 0,
     ) -> None:
+        self.first_gen_ref_chunks = first_gen_ref_chunks
+        self.kv_reset_chunks = kv_reset_chunks
         self.reference_window_chunks = reference_window_chunks
         self.defer_finite_checks = (
             isinstance(model, NativeDCPRealization)
@@ -57,6 +61,8 @@ class NativeBudgetMediaSession(BudgetMediaSession):
         self.pending_kv_reset = False
 
     def window_start(self, block: int) -> int:
+        if self.first_gen_ref_chunks or self.kv_reset_chunks:
+            return max(self.start, block + 1 - self.reference_window_chunks if self.reference_window_chunks else 0)
         return max(
             self.start,
             super().window_start(block),
@@ -109,18 +115,26 @@ class NativeBudgetMediaSession(BudgetMediaSession):
         block = part["block"]
         start = block if self.pending_kv_reset else self.window_start(block)
         self.initialize(part, metrics)
+        if self.kv_reset_chunks and block and block % self.kv_reset_chunks == 0:
+            start = max(start, block - 1)
         previous = self.kv
         evicted = {
             group["block"]
             for group in previous.groups
-            if group["kind"] == "clean" and group["block"] < start
+            if group["kind"] == "clean" and self.first_gen_ref_chunks <= group["block"] < start
         }
         started = time.monotonic()
-        self.kv = previous.evict(start)
+        if self.first_gen_ref_chunks:
+            self.kv = previous.select_groups(
+                lambda group: group["kind"] != "clean" or group["block"] not in evicted
+            )
+        else:
+            self.kv = previous.evict(start)
         self.start = start
         metrics.update(
             realization_kv_reset=self.pending_kv_reset,
             denoise_cache_rows=self.kv.length,
+            retained_media_blocks=sorted({g["block"] for g in self.kv.groups if g["kind"] == "clean"}),
             cache_evict_seconds=time.monotonic() - started,
             cache_evicted_blocks=len(evicted),
             cache_evicted_block_ids=sorted(evicted),

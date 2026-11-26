@@ -1,5 +1,6 @@
 """Sequence-sharded clean KV and group-masked Realization ring attention."""
 
+from collections.abc import Callable
 from dataclasses import dataclass
 
 import torch
@@ -29,11 +30,10 @@ class RingKVCache(KVCache):
     rank: int
 
     def evict(self, first_block: int) -> "RingKVCache":
-        kept = tuple(
-            group
-            for group in self.groups
-            if group["kind"] != "clean" or group["block"] >= first_block
-        )
+        return self.select_groups(lambda group: group["kind"] != "clean" or group["block"] >= first_block)
+
+    def select_groups(self, predicate: Callable[[dict], bool]) -> "RingKVCache":
+        kept = tuple(group for group in self.groups if predicate(group))
         if len(kept) == len(self.groups):
             return self
         else:
