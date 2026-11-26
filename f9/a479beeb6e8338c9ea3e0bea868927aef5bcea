@@ -1,0 +1,21 @@
+python/sglang/multimodal_gen/runtime/models/dits/duo/ring.py
+  s_9be4bd449be508::t_a1c4590d661374 3,33-36
+python/sglang/multimodal_gen/runtime/pipelines/duo/session.py
+  s_9be4bd449be508::t_387bf821b2e6ac 38-39,41-42,64-65,118-119,124,127-132,137
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "f9a479beeb6e8338c9ea3e0bea868927aef5bcea",
+  "prompts": {},
+  "sessions": {
+    "s_9be4bd449be508": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a0cdac-4885-7332-9ede-7f9187da0e71",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "珂淼 <wuchengzhang.wcz@antgroup.com>"
+    }
+  }
+}
