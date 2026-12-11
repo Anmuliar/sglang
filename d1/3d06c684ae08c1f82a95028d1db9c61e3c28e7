@@ -1,0 +1,29 @@
+python/sglang/multimodal_gen/runtime/models/dits/duo/native_dcp.py
+  s_ee6d87bfa99d96::t_743d23d460c45a 663-668
+python/sglang/multimodal_gen/runtime/models/dits/duo/native_execution.py
+  s_ee6d87bfa99d96::t_e9f0d260b934ff 32-46
+python/sglang/multimodal_gen/runtime/models/dits/duo/ring.py
+  s_ee6d87bfa99d96::t_610d97e1049a41 33-35
+python/sglang/multimodal_gen/runtime/pipelines/duo/session.py
+  s_ee6d87bfa99d96::t_25eb4f88ebb12a 65-72,131-132,145-147,277-289,360
+python/sglang/multimodal_gen/test/unit/duo/test_native.py
+  s_ee6d87bfa99d96::t_0463652234d6cb 9,475-520
+python/sglang/multimodal_gen/test/unit/duo/test_native_engine.py
+  s_ee6d87bfa99d96::t_92357dd74ee445 255-283
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d13d06c684ae08c1f82a95028d1db9c61e3c28e7",
+  "prompts": {},
+  "sessions": {
+    "s_ee6d87bfa99d96": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2360b-2484-7b01-acd8-87d817670b92",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "珂淼 <wuchengzhang.wcz@antgroup.com>"
+    }
+  }
+}
