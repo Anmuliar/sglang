@@ -1,0 +1,79 @@
+benchmark/diffusion/duo/fp8/build.py
+  s_ee6d87bfa99d96::t_1927c2b6a84dea 1-194
+benchmark/diffusion/duo/fp8/csrc/fullapi_async.LICENSE
+  s_ee6d87bfa99d96::t_d49a01802ce5a7 1-29
+benchmark/diffusion/duo/fp8/csrc/fullapi_async.patch
+  s_ee6d87bfa99d96::t_bb349ef3157128 1-187
+python/pyproject.toml
+  s_ee6d87bfa99d96::t_719ffb71f366fb 230-232
+python/sglang/multimodal_gen/configs/pipeline_configs/duo.py
+  s_ee6d87bfa99d96::t_15e9454bd27bd7 1-51
+python/sglang/multimodal_gen/runtime/models/dits/duo/cache.py
+  s_ee6d87bfa99d96::t_c0e75ba69cd609 1-336
+python/sglang/multimodal_gen/runtime/models/dits/duo/checkpoint.py
+  s_ee6d87bfa99d96::t_eef92453997fba 1-173
+python/sglang/multimodal_gen/runtime/models/dits/duo/fp8_execution.py
+  s_ee6d87bfa99d96::t_022aa15c7d8428 1-267
+python/sglang/multimodal_gen/runtime/models/dits/duo/fp8_kernels.py
+  s_ee6d87bfa99d96::t_2679b2846c6dc3 1-220
+python/sglang/multimodal_gen/runtime/models/dits/duo/geometry.py
+  s_ee6d87bfa99d96::t_f9b0771a220ce7 1-40
+python/sglang/multimodal_gen/runtime/models/dits/duo/kernels.py
+  s_ee6d87bfa99d96::t_327ad95b9812bc 1-42
+python/sglang/multimodal_gen/runtime/models/dits/duo/model.py
+  s_ee6d87bfa99d96::t_23f4f9074966f6 1-606
+python/sglang/multimodal_gen/runtime/models/dits/duo/modelopt.py
+  s_ee6d87bfa99d96::t_ba166cf8d2b190 1-208
+python/sglang/multimodal_gen/runtime/models/dits/duo/native_dcp.py
+  s_ee6d87bfa99d96::t_ee6b872bf8b667 1-1271
+python/sglang/multimodal_gen/runtime/models/dits/duo/native_execution.py
+  s_ee6d87bfa99d96::t_a15b3d6855dc01 1-223
+python/sglang/multimodal_gen/runtime/models/dits/duo/ring.py
+  s_ee6d87bfa99d96::t_ea51ddcd21a50b 1-227
+python/sglang/multimodal_gen/runtime/models/dits/duo/sequence.py
+  s_ee6d87bfa99d96::t_5721fb53523a30 1-139
+python/sglang/multimodal_gen/runtime/models/vaes/duo/codec.py
+  s_ee6d87bfa99d96::t_3f0e06daa9ec92 1-349
+python/sglang/multimodal_gen/runtime/models/vaes/duo/parallel.py
+  s_ee6d87bfa99d96::t_fba6e16ad48fa3 1-275
+python/sglang/multimodal_gen/runtime/models/vaes/duo/solarx/LICENSE
+  s_ee6d87bfa99d96::t_f49be200eee9fd 1-52
+python/sglang/multimodal_gen/runtime/models/vaes/duo/solarx/__init__.py
+  s_ee6d87bfa99d96::t_91b51470705c8c 1-81
+python/sglang/multimodal_gen/runtime/models/vaes/duo/solarx/stream_decoder.py
+  s_ee6d87bfa99d96::t_c63ceca83c0070 1-582
+python/sglang/multimodal_gen/runtime/pipelines/duo/README.md
+  s_ee6d87bfa99d96::t_7f8a506725b6b0 1-54
+python/sglang/multimodal_gen/runtime/pipelines/duo/loader.py
+  s_ee6d87bfa99d96::t_5130fc9cccf57f 1-106
+python/sglang/multimodal_gen/runtime/pipelines/duo/session.py
+  s_ee6d87bfa99d96::t_873a1193f787e8 1-408
+python/sglang/multimodal_gen/test/unit/duo/test_codec.py
+  s_ee6d87bfa99d96::t_fd2c3d13eda97e 1-97
+python/sglang/multimodal_gen/test/unit/duo/test_execution.py
+  s_ee6d87bfa99d96::t_097915bc491a36 1-183
+python/sglang/multimodal_gen/test/unit/duo/test_fp8_kernels.py
+  s_ee6d87bfa99d96::t_65006969fc57f2 1-87
+python/sglang/multimodal_gen/test/unit/duo/test_native.py
+  s_ee6d87bfa99d96::t_76d984437c8218 1-520
+python/sglang/multimodal_gen/test/unit/duo/test_native_engine.py
+  s_ee6d87bfa99d96::t_2061607c7b6e85 1-283
+python/sglang/multimodal_gen/test/unit/duo/test_projections.py
+  s_ee6d87bfa99d96::t_46b184b35035a2 1-51
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a836d4eb4523079e137509b7ae6f131a156d9561",
+  "prompts": {},
+  "sessions": {
+    "s_ee6d87bfa99d96": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2360b-2484-7b01-acd8-87d817670b92",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "珂淼 <wuchengzhang.wcz@antgroup.com>"
+    }
+  }
+}
