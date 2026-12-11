@@ -6,6 +6,7 @@ from argparse import Namespace
 from contextlib import nullcontext
 from dataclasses import replace
 from pathlib import Path
+from unittest.mock import Mock
 
 import pytest
 import torch
@@ -471,3 +472,49 @@ def test_clean_commit_matches_reference_full_selection(
     assert session.next_block == 4
     assert sequence.groups[1]["kind"] == "noisy"
     torch.testing.assert_close(sequence.video, video, rtol=0, atol=0)
+
+
+def test_anchored_history_retains_each_original_kv_chunk_once(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    session = NativeBudgetMediaSession(
+        torch.nn.Identity(),
+        {"codec": {"mode": "duo_5_17"}},
+        Namespace(),
+        torch.device("cpu"),
+        first_gen_ref_chunks=2,
+        kv_reset_chunks=4,
+        reference_window_chunks=5,
+    )
+    prefix = torch.tensor([[[[-1]]]])
+    session.kv = KVCache(
+        (ChunkedLayerKV(((prefix, prefix),)),),
+        (dict(kind="reference", block=-1, start=0, end=1),),
+    )
+    monkeypatch.setattr(
+        session, "sequence", Mock(return_value=Mock(spec=RealizationSequence))
+    )
+    chunks = [prefix]
+    for block in range(10):
+        session.next_block = block
+        metrics = {}
+        session.current({"block": block}, metrics)
+        expected = sorted(
+            set(range(min(2, block))) | set(range(max(0, block // 4 * 4 - 1), block))
+        )
+        assert metrics["retained_media_blocks"] == expected
+        assert [g["block"] for g in session.kv.groups] == [-1, *expected]
+        for (key, value), index in zip(
+            session.kv.layers[0].chunks, [-1, *expected], strict=True
+        ):
+            assert key.data_ptr() == value.data_ptr() == chunks[index + 1].data_ptr()
+        current = torch.full_like(prefix, block)
+        chunks.append(current)
+        offset = session.kv.length
+        session.kv = KVCache(
+            (session.kv.layers[0].append((current, current)),),
+            (
+                *session.kv.groups,
+                dict(kind="clean", block=block, start=offset, end=offset + 1),
+            ),
+        )

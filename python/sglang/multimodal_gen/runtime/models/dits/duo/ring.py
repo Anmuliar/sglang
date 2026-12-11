@@ -30,7 +30,9 @@ class RingKVCache(KVCache):
     rank: int
 
     def evict(self, first_block: int) -> "RingKVCache":
-        return self.select_groups(lambda group: group["kind"] != "clean" or group["block"] >= first_block)
+        return self.select_groups(
+            lambda group: group["kind"] != "clean" or group["block"] >= first_block
+        )
 
     def select_groups(self, predicate: Callable[[dict], bool]) -> "RingKVCache":
         kept = tuple(group for group in self.groups if predicate(group))

@@ -660,10 +660,12 @@ class NativeDCPRealization(nn.Module):
                             if fp8_workspace is None
                             else fp8_workspace.scales[:, 2]
                         ),
-                        num_splits=(
-                            self.options.short_query_splits
-                            if parallel and query.shape[1] < 64
-                            else 1
+                        num_splits=self.options.attention_splits(
+                            parallel,
+                            query.shape[1],
+                            selected_k.shape[1],
+                            fp8_workspace is not None
+                            and query.dtype == torch.float8_e4m3fn,
                         ),
                         out=(
                             result[region.start : region.end].unsqueeze(0)

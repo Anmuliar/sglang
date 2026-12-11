@@ -252,3 +252,32 @@ def test_fixed_adapter_merge_preserves_weight_and_is_idempotent(packed: bool) ->
     torch.testing.assert_close(base.weight, expected, rtol=0, atol=0)
     inputs = torch.randn(3, 16, dtype=torch.bfloat16)
     torch.testing.assert_close(model.projection(inputs), inputs @ expected.T)
+
+
+@pytest.mark.parametrize(
+    "enabled,parallel,query_tokens,key_tokens,fp8,requested,expected",
+    [
+        (True, True, 3, 62556, True, 1, 0),
+        (True, True, 63, 8192, True, 1, 0),
+        (True, True, 3, 8191, True, 1, 1),
+        (True, True, 64, 62556, True, 1, 1),
+        (True, True, 2218, 64772, True, 1, 1),
+        (True, True, 3, 62556, False, 1, 1),
+        (True, False, 3, 62556, True, 1, 1),
+        (False, True, 3, 62556, True, 1, 1),
+        (True, True, 3, 62556, True, 4, 4),
+    ],
+)
+def test_short_query_split_kv_dispatch(
+    enabled: bool,
+    parallel: bool,
+    query_tokens: int,
+    key_tokens: int,
+    fp8: bool,
+    requested: int,
+    expected: int,
+) -> None:
+    options = NativeDCPOptions(
+        enable_short_query_split_kv=enabled, short_query_splits=requested
+    )
+    assert options.attention_splits(parallel, query_tokens, key_tokens, fp8) == expected

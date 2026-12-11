@@ -62,7 +62,14 @@ class NativeBudgetMediaSession(BudgetMediaSession):
 
     def window_start(self, block: int) -> int:
         if self.first_gen_ref_chunks or self.kv_reset_chunks:
-            return max(self.start, block + 1 - self.reference_window_chunks if self.reference_window_chunks else 0)
+            return max(
+                self.start,
+                (
+                    block + 1 - self.reference_window_chunks
+                    if self.reference_window_chunks
+                    else 0
+                ),
+            )
         return max(
             self.start,
             super().window_start(block),
@@ -121,7 +128,8 @@ class NativeBudgetMediaSession(BudgetMediaSession):
         evicted = {
             group["block"]
             for group in previous.groups
-            if group["kind"] == "clean" and self.first_gen_ref_chunks <= group["block"] < start
+            if group["kind"] == "clean"
+            and self.first_gen_ref_chunks <= group["block"] < start
         }
         started = time.monotonic()
         if self.first_gen_ref_chunks:
@@ -134,7 +142,9 @@ class NativeBudgetMediaSession(BudgetMediaSession):
         metrics.update(
             realization_kv_reset=self.pending_kv_reset,
             denoise_cache_rows=self.kv.length,
-            retained_media_blocks=sorted({g["block"] for g in self.kv.groups if g["kind"] == "clean"}),
+            retained_media_blocks=sorted(
+                {g["block"] for g in self.kv.groups if g["kind"] == "clean"}
+            ),
             cache_evict_seconds=time.monotonic() - started,
             cache_evicted_blocks=len(evicted),
             cache_evicted_block_ids=sorted(evicted),
@@ -264,6 +274,19 @@ class NativeBudgetMediaSession(BudgetMediaSession):
         else:
             pass
         part = condition(features, block)
+        latent, metrics = self.generate_current(part)
+        metrics["training_equivalent_rows"] = cost(self.index, self.start, block + 1)[
+            "padded_rows"
+        ]
+        self.states.append(dict(latent=latent, media_cache_condition=part))
+        return latent, metrics, part
+
+    @torch.no_grad()
+    def generate_current(
+        self, part: dict[str, object]
+    ) -> tuple[dict[str, torch.Tensor], dict[str, object]]:
+        """Generate one live block without retaining CPU tensors for offline replay."""
+        block = part["block"]
         part["position"] = self.position(block)
         metrics: dict[str, object] = {}
         self.cuda_timings.clear()
@@ -332,13 +355,9 @@ class NativeBudgetMediaSession(BudgetMediaSession):
                 stop_block=block + 1,
                 frames=(block + 1 - self.start) * self.geometry.frames,
             ),
-            training_equivalent_rows=cost(self.index, self.start, block + 1)[
-                "padded_rows"
-            ],
             timing_mode="cuda_event_rank_local",
         )
-        self.states.append(dict(latent=latent, media_cache_condition=part))
-        return latent, metrics, part
+        return latent, metrics
 
 
 class TokenWindowMediaSession(NativeBudgetMediaSession):

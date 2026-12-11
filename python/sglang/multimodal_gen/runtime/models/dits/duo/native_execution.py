@@ -29,6 +29,21 @@ class NativeDCPOptions:
     fp8_block_linears: bool = False
     fp8_attention_calibration: str | None = None
     fp8_attention_library: str | None = None
+    enable_short_query_split_kv: bool = False
+
+    def attention_splits(
+        self, parallel: bool, query_tokens: int, key_tokens: int, calibrated_fp8: bool
+    ) -> int:
+        if not parallel or query_tokens >= 64:
+            return 1
+        if (
+            self.enable_short_query_split_kv
+            and self.short_query_splits == 1
+            and calibrated_fp8
+            and key_tokens >= 8192
+        ):
+            return 0
+        return self.short_query_splits
 
 
 class ChunkedLayerKV(LayerKV):
